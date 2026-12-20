@@ -1,0 +1,76 @@
+# Cleanuparr-fygoos
+
+Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.com/ValentinDoche/Cleanuparr-fygoos, branch `main`. Follows the common package base (`../CLAUDE.md`), restated here with this project's values.
+
+## Conventions
+
+- English everywhere (code, commits, README, package texts). One commit per feature. No Co-Authored-By or other attribution line.
+- LF line endings (scripts in CRLF break on the NAS). On Windows, Python writes with `newline='\n'`, `encoding='utf-8'`.
+- Ask the user before any download (file, source, size). Push only when asked. Releases only through CI: push tag `v<manifest version>`; `.github/workflows/release.yml` lints, builds, runs `tests/integration.sh` and publishes `dist/cleanuparr.fpk` only if everything passes (see `../CLAUDE.md`).
+- `.gitignore`: `dist/`, `.cache/`, `.build/` (staging), `*.fpk`.
+
+## Manifest
+
+- `appname=cleanuparr`, `version=<Cleanuparr x.y.z>-<r>` (currently `2.11.3-1`). `CLEANUPARR_VERSION` in `build.sh` must match.
+- `maintainer=Cleanuparr`, `maintainer_url=https://cleanuparr.github.io/Cleanuparr/`, `distributor=ValentinD`.
+- `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, ARM64 + x86-64 runtimes, ~160 MB).
+- `desc`: one sentence. No reverse proxy note (no special settings needed). No category.
+
+## Upstream binary
+
+- `build.sh` downloads `Cleanuparr-<version>-linux-{arm64,amd64}.zip` from the GitHub release `v<version>`, verifies each against the asset `digest` of the GitHub API (`.cache/<version>/release.json`), caches them in `.cache/<version>`. Licenses: `app/licenses/Cleanuparr-LICENSE` (GPL-3.0, from the tag's `LICENSE`, cached) and `Transmission.API.RPC-LICENSE` (the release's `LICENSE-MIT`).
+- No built-in updater. The **Status Check** setting (database, on by default) only fetches `cleanuparr-status.pages.dev/status.json` to show a newer version; left as is.
+- `.github/workflows/check-upstream.yml`: every 8 h from midnight Paris (`0 23,7,15 * * *`), opens an issue assigned to the owner when `Cleanuparr/Cleanuparr` has a newer release (deduplicated by title).
+
+## Access: socket, port, External access, Window / New tab
+
+- Cleanuparr listens on `127.0.0.1:41111` with base path `/app/cleanuparr`. The gateway (gateway-fygoos command, pinned in `src/go.mod`, v1.1.2) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 11011): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
+- Gateway flags: `-theme`, `-csp enforce`, `-unavailable "Cleanuparr is starting, try again in a few seconds."`.
+- `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, `open_mode=window|tab`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. Port checked: 1024-65535, not 41111, free unless already held by our gateway.
+- `write_entry` rewrites `${TRIM_APPDEST}/ui/config`: gateway iframe (`gatewayPrefix=/app/cleanuparr`, `gatewaySocket=app.sock`) or, with External access + `open_mode=tab`, `"type":"url","protocol":"http","port":"<port>","url":"/app/cleanuparr/"`. `upgrade_callback` calls it again.
+- `safe_write` for every file the scripts write (temp file + `mv -f`, refuses symlinks).
+- Admin-only desktop entry (`allUsers:false`, `accessPerm:readonly`).
+
+## Forms
+
+- `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
+- `wizard/config`: `wizard_port` ("Other apps on the NAS can use Cleanuparr's API at http://127.0.0.1:<port>."), switch `wizard_port_access` ("Lets other devices reach Cleanuparr on this port."), radio `wizard_open_mode` "Desktop icon opens".
+- `wizard/uninstall`: keep / delete data.
+- Short plain helpText, no HTML entities, no over-explaining.
+
+## Data
+
+- Shared folder `Cleanuparr` (`config/resource` `data-share`, rw for `cleanuparr`): `cleanuparr.db`, `events.db`, `users.db`, `jwt-key.bin`, `DataProtection-Keys/`, `logs/`, optional `cleanuparr.json`. `data_dir` splits `TRIM_DATA_SHARE_PATHS` with `IFS=: read -ra`, falls back to `TRIM_PKGVAR`.
+- `TRIM_PKGVAR`: `settings`, PID files, `gateway.log`, `cleanuparr.out`.
+- No access to user folders (no `disable_authorization_path`). Unlinked-download features that read download folders would need it.
+
+## Build
+
+```bash
+FNPACK=/d/Projects/NAS/fpk/tools/fnpack.exe bash build.sh
+```
+
+Output `dist/cleanuparr.fpk` (~160 MB). `tools/fixperms.py` sets root owner, 0755 for `cmd/*` and `bin/`, 0644 otherwise, strips CRLF from `cmd/*`.
+
+## Tests
+
+- `tests/integration.sh [fpk]` (default `dist/cleanuparr.fpk`; `APP=cleanuparr PREFIX=/app/cleanuparr PORT=21011 SHARE=Cleanuparr OK="200"`: the SPA answers 200 before and after setup). Run it in WSL before tagging: `MSYS_NO_PATHCONV=1 wsl -d Debian --cd /mnt/d/Projects/NAS/fpk/Cleanuparr-fygoos -- bash tests/integration.sh`. CI runs it too.
+- Manual checks: `ss -ltn` shows Cleanuparr on `127.0.0.1:41111` only; `/app/cleanuparr/health` answers 200; the page carries `window['_server_base_path'] = '/app/cleanuparr'`.
+- CSP: test pages in a browser from Windows on the WSL port, first with `-csp report`, and look for `csp` lines in `gateway.log`.
+- `curl -m 5` everywhere; `pkill -x`, never `pkill -f` with a pattern contained in the command. Clean up only processes you start (other agents may run test gateways in WSL).
+- Final test on nas01 by the user before a release.
+
+## README
+
+Icon, title, one sentence, release badge only, screenshots provided by the user (rename the file when a screenshot changes). Sections: Features, Install, Port and external access, Updates, Build, How it works, Credits.
+
+## Project specifics
+
+- **Layout**: one package with both runtimes, `app/cleanuparr-{arm64,amd64}/bin/` (the release folder `Cleanuparr-<version>-linux-<arch>/` renamed, so `fixperms.py` makes the single-file `Cleanuparr` binary executable), gateways `app/bin/gateway-{arm64,amd64}`. `cmd/common` picks with `arch()` (`uname -m`); `pid_of` checks `/proc/<pid>/exe` against the right binary.
+- **Configuration** (`Program.cs`, `ConfigurationKeys.cs`, docs "Port and Base Path"): env vars `PORT=41111`, `BIND_ADDRESS=127.0.0.1`, `BASE_PATH=/app/cleanuparr`, `CLEANUPARR_CONFIG_PATH=<share>` (logs default to `<config>/logs`). Started from its `bin` folder: on Linux, wwwroot is read from the working directory. GC env vars from the official Docker image (`DOTNET_GCConserveMemory=5` etc.). .NET runs in invariant globalization mode when ICU is missing.
+- **`cleanuparr.json`** is loaded after the environment and overrides it: `cmd/main` refuses to start if it sets `PORT`, `BIND_ADDRESS` or `BASE_PATH` (case-insensitive).
+- **Base path**: the backend injects `window['_server_base_path']` into `index.html` and the SPA builds its `<base>` from it; paths outside the base path get 404, `/` redirects. The gateway adds the prefix anyway.
+- **Auth**: first launch asks for an admin account (optional 2FA, Plex). "Disable authentication for local addresses" must stay off: through the gateway every request comes from 127.0.0.1 (Cleanuparr reads `X-Forwarded-For` only with "Trust forwarded headers").
+- **Theme**: `index.html` and `ThemeService` use `matchMedia('(prefers-color-scheme: dark)')`, preference `system` by default (`cleanuparr-theme` in localStorage): `-theme` alone is enough.
+- **CSP**: `-csp enforce` without `-csp-extra`; no violation in report mode on setup, login, dashboard, logs, events, strikes, seeker stats and every settings page. The service worker `sw.js` is same-origin. The bundled charting library contains maplibre/ELK worker code, unused by Cleanuparr's pages.
+- **Update procedure**: set `CLEANUPARR_VERSION` in `build.sh` and `version=<version>-1`, build (downloads and verifies), test in WSL, user test on nas01, release.
