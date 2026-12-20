@@ -1,0 +1,15 @@
+{
+  ".url": {
+    "cleanuparr.main": {
+      "title": "Cleanuparr",
+      "icon": "images/icon_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/cleanuparr",
+      "gatewaySocket": "app.sock",
+      "url": "/app/cleanuparr/",
+      "allUsers": false,
+      "control": { "accessPerm": "readonly" }
+    }
+  }
+}

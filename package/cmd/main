@@ -1,0 +1,71 @@
+#!/bin/bash
+. "$(dirname "$0")/common"
+
+start_cleanuparr() {
+  pid_of cleanuparr >/dev/null && return 0
+  port_in_use "$CLEANUPARR_PORT" && fail "Port $CLEANUPARR_PORT is already used on the NAS; Cleanuparr needs it internally."
+  local data bin; data="$(data_dir)" bin="$(cleanuparr_bin)"
+  # cleanuparr.json overrides the environment: the package owns these keys.
+  grep -Eiq '"(PORT|BIND_ADDRESS|BASE_PATH)"' "$data/cleanuparr.json" 2>/dev/null \
+    && fail "Remove PORT, BIND_ADDRESS and BASE_PATH from $data/cleanuparr.json: the package sets them."
+  # .NET needs ICU for culture data; without it, run in invariant mode.
+  ls /usr/lib/*/libicuuc.so.* /usr/lib/libicuuc.so.* >/dev/null 2>&1 \
+    || export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+  # Cleanuparr serves wwwroot from the working directory. GC settings from
+  # the official Docker image (lower memory use).
+  (cd "${bin%/*}" && PORT="$CLEANUPARR_PORT" BIND_ADDRESS=127.0.0.1 BASE_PATH=/app/cleanuparr \
+    CLEANUPARR_CONFIG_PATH="$data" \
+    DOTNET_GCDynamicAdaptationMode=1 DOTNET_GCConserveMemory=5 DOTNET_GCRetainVM=0 \
+    exec nohup "$bin" >> "${TRIM_PKGVAR}/cleanuparr.out" 2>&1) &
+  echo $! > "${TRIM_PKGVAR}/cleanuparr.pid"
+  for _ in $(seq 1 60); do
+    port_in_use "$CLEANUPARR_PORT" && return 0
+    kill -0 "$(cat "${TRIM_PKGVAR}/cleanuparr.pid")" 2>/dev/null || break
+    sleep 1
+  done
+  fail "Cleanuparr did not start. See $data/logs."
+}
+
+start_gateway() {
+  pid_of gateway >/dev/null && return 0
+  nohup "$(gateway_bin)" -socket "${TRIM_APPDEST}/app.sock" \
+    -prefix /app/cleanuparr -target "127.0.0.1:${CLEANUPARR_PORT}" -settings "${SETTINGS}" \
+    -csp enforce \
+    -theme -unavailable "Cleanuparr is starting, try again in a few seconds." \
+    >> "${TRIM_PKGVAR}/gateway.log" 2>&1 &
+  echo $! > "${TRIM_PKGVAR}/gateway.pid"
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -S "${TRIM_APPDEST}/app.sock" ] && return 0
+    kill -0 "$(cat "${TRIM_PKGVAR}/gateway.pid")" 2>/dev/null || break
+    sleep 1
+  done
+  fail "The gateway did not start. See ${TRIM_PKGVAR}/gateway.log."
+}
+
+stop_one() {
+  local pid; pid="$(pid_of "$1")" || { rm -f "${TRIM_PKGVAR}/$1.pid"; return 0; }
+  kill -TERM "$pid"
+  for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+  kill -KILL "$pid" 2>/dev/null
+  rm -f "${TRIM_PKGVAR}/$1.pid"
+}
+
+case "$1" in
+  start)
+    [ -n "$(arch)" ] || fail "Unsupported architecture: $(uname -m)."
+    mkdir -p "${TRIM_PKGVAR}"
+    drop_symlinks "${TRIM_PKGVAR}/gateway.log" "${TRIM_PKGVAR}/cleanuparr.out"
+    start_cleanuparr
+    start_gateway
+    ;;
+  stop)
+    stop_one gateway
+    stop_one cleanuparr
+    ;;
+  status)
+    pid_of cleanuparr >/dev/null && pid_of gateway >/dev/null && exit 0
+    exit 3
+    ;;
+  *) fail "Unknown command: $1" ;;
+esac
+exit 0

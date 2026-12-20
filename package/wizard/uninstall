@@ -1,0 +1,18 @@
+[
+  {
+    "stepTitle": "Uninstall Cleanuparr",
+    "items": [
+      {
+        "type": "radio",
+        "field": "wizard_delete_data",
+        "label": "Cleanuparr data",
+        "helpText": "Your settings, databases and logs.",
+        "initValue": "false",
+        "options": [
+          { "label": "Keep it for a future reinstall", "value": "false" },
+          { "label": "Delete it (cannot be undone)", "value": "true" }
+        ]
+      }
+    ]
+  }
+]

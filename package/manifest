@@ -1,0 +1,14 @@
+appname=cleanuparr
+version=2.11.3-1
+display_name=Cleanuparr
+desc=Cleans up stalled, slow, failed and unwanted downloads for Sonarr, Radarr and the other *arr apps and download clients.
+source=thirdparty
+platform=all
+maintainer=Cleanuparr
+maintainer_url=https://cleanuparr.github.io/Cleanuparr/
+distributor=ValentinD
+desktop_uidir=ui
+desktop_applaunchname=cleanuparr.main
+checkport=false
+ctl_stop=true
+changelog=First release: Cleanuparr 2.11.3, native, in a FygoOS window that follows the NAS theme. One package for ARM64 and x86-64. Content-Security-Policy in the FygoOS window, localhost API port for the other apps, optional external access.

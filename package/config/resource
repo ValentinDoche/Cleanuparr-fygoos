@@ -1,0 +1,7 @@
+{
+  "data-share": {
+    "shares": [
+      { "name": "Cleanuparr", "permission": { "rw": ["cleanuparr"] } }
+    ]
+  }
+}
