@@ -1,7 +1,7 @@
 appname=cleanuparr
 version=2.11.3-1
 display_name=Cleanuparr
-desc=Cleans up stalled, slow, failed and unwanted downloads for Sonarr, Radarr and the other *arr apps and download clients.
+desc=<p>Cleans up stalled, slow, failed and unwanted downloads for the *arr apps and download clients.</p><p><a href="https://github.com/ValentinDoche/Cleanuparr-fygoos">Package repository</a></p>
 source=thirdparty
 platform=all
 maintainer=Cleanuparr
