@@ -9,7 +9,7 @@ start_cleanuparr() {
   grep -Eiq '"(PORT|BIND_ADDRESS|BASE_PATH)"' "$data/cleanuparr.json" 2>/dev/null \
     && fail "Remove PORT, BIND_ADDRESS and BASE_PATH from $data/cleanuparr.json: the package sets them."
   # .NET needs ICU for culture data; without it, run in invariant mode.
-  ls /usr/lib/*/libicuuc.so.* /usr/lib/libicuuc.so.* >/dev/null 2>&1 \
+  compgen -G '/usr/lib/*/libicuuc.so.*' >/dev/null || compgen -G '/usr/lib/libicuuc.so.*' >/dev/null \
     || export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
   # Cleanuparr serves wwwroot from the working directory. GC settings from
   # the official Docker image (lower memory use).
