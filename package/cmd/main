@@ -17,13 +17,20 @@ start_cleanuparr() {
     CLEANUPARR_CONFIG_PATH="$data" \
     DOTNET_GCDynamicAdaptationMode=1 DOTNET_GCConserveMemory=5 DOTNET_GCRetainVM=0 \
     exec nohup "$bin" >> "${TRIM_PKGVAR}/cleanuparr.out" 2>&1) &
-  echo $! > "${TRIM_PKGVAR}/cleanuparr.pid"
+  local pid=$!
+  echo "$pid" > "${TRIM_PKGVAR}/cleanuparr.pid"
   for _ in $(seq 1 60); do
     port_in_use "$CLEANUPARR_PORT" && return 0
-    kill -0 "$(cat "${TRIM_PKGVAR}/cleanuparr.pid")" 2>/dev/null || break
+    kill -0 "$pid" 2>/dev/null || break
     sleep 1
   done
-  fail "Cleanuparr did not start. See $data/logs."
+  # Still alive: a long start (database migration, slow NAS). The gateway shows
+  # its waiting message until Cleanuparr answers.
+  pid_of cleanuparr >/dev/null && return 0
+  # A stop just after the launch removes the PID file: leave no orphan.
+  kill "$pid" 2>/dev/null
+  # Migrations run before Cleanuparr writes its own logs: only this file has them.
+  fail "Cleanuparr did not start. See ${TRIM_PKGVAR}/cleanuparr.out."
 }
 
 start_gateway() {
@@ -33,12 +40,19 @@ start_gateway() {
     -csp enforce \
     -theme -unavailable "Cleanuparr is starting, try again in a few seconds." \
     >> "${TRIM_PKGVAR}/gateway.log" 2>&1 &
-  echo $! > "${TRIM_PKGVAR}/gateway.pid"
+  local pid=$!
+  echo "$pid" > "${TRIM_PKGVAR}/gateway.pid"
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    [ -S "${TRIM_APPDEST}/app.sock" ] && return 0
-    kill -0 "$(cat "${TRIM_PKGVAR}/gateway.pid")" 2>/dev/null || break
+    if [ -S "${TRIM_APPDEST}/app.sock" ]; then
+      pid_of cleanuparr >/dev/null && return 0
+      # Cleanuparr was stopped during this start: leave no gateway behind.
+      kill "$pid" 2>/dev/null
+      fail "Cleanuparr stopped while it was starting."
+    fi
+    kill -0 "$pid" 2>/dev/null || break
     sleep 1
   done
+  kill "$pid" 2>/dev/null
   fail "The gateway did not start. See ${TRIM_PKGVAR}/gateway.log."
 }
 
@@ -61,6 +75,8 @@ case "$1" in
   stop)
     stop_one gateway
     stop_one cleanuparr
+    # A slow start running at the same time may have launched it meanwhile.
+    stop_one gateway
     ;;
   status)
     pid_of cleanuparr >/dev/null && pid_of gateway >/dev/null && exit 0
