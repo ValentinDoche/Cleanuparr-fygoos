@@ -35,6 +35,8 @@ start_cleanuparr() {
 
 start_gateway() {
   pid_of gateway >/dev/null && return 0
+  # Left by a gateway that was killed or by a power cut: it would look started.
+  rm -f "${TRIM_APPDEST}/app.sock"
   nohup "$(gateway_bin)" -socket "${TRIM_APPDEST}/app.sock" \
     -prefix /app/cleanuparr -target "127.0.0.1:${CLEANUPARR_PORT}" -settings "${SETTINGS}" \
     -csp enforce \
@@ -43,7 +45,7 @@ start_gateway() {
   local pid=$!
   echo "$pid" > "${TRIM_PKGVAR}/gateway.pid"
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    if [ -S "${TRIM_APPDEST}/app.sock" ]; then
+    if [ -S "${TRIM_APPDEST}/app.sock" ] && pid_of gateway >/dev/null; then
       pid_of cleanuparr >/dev/null && return 0
       # Cleanuparr was stopped during this start: leave no gateway behind.
       kill "$pid" 2>/dev/null
