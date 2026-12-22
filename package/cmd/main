@@ -11,12 +11,17 @@ start_cleanuparr() {
   # .NET needs ICU for culture data; without it, run in invariant mode.
   compgen -G '/usr/lib/*/libicuuc.so.*' >/dev/null || compgen -G '/usr/lib/libicuuc.so.*' >/dev/null \
     || export DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1
+  # One file per launch, plus the previous one: it does not grow forever.
+  [ ! -f "${TRIM_PKGVAR}/cleanuparr.out" ] \
+    || mv -fT "${TRIM_PKGVAR}/cleanuparr.out" "${TRIM_PKGVAR}/cleanuparr.out.1"
+  # Created now, so that it exists even if nothing can be launched.
+  safe_write "${TRIM_PKGVAR}/cleanuparr.out" < /dev/null
   # Cleanuparr serves wwwroot from the working directory. GC settings from
   # the official Docker image (lower memory use).
   (cd "${bin%/*}" && PORT="$CLEANUPARR_PORT" BIND_ADDRESS=127.0.0.1 BASE_PATH=/app/cleanuparr \
     CLEANUPARR_CONFIG_PATH="$data" \
     DOTNET_GCDynamicAdaptationMode=1 DOTNET_GCConserveMemory=5 DOTNET_GCRetainVM=0 \
-    exec nohup "$bin" >> "${TRIM_PKGVAR}/cleanuparr.out" 2>&1) &
+    exec nohup "$bin") >> "${TRIM_PKGVAR}/cleanuparr.out" 2>&1 &
   local pid=$!
   echo "$pid" > "${TRIM_PKGVAR}/cleanuparr.pid"
   for _ in $(seq 1 60); do

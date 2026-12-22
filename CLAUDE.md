@@ -46,7 +46,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 ## Data
 
 - Shared folder `Cleanuparr` (`config/resource` `data-share`, rw for `cleanuparr`): `cleanuparr.db`, `events.db`, `users.db`, `jwt-key.bin`, `DataProtection-Keys/`, `logs/`, optional `cleanuparr.json`. `data_dir` splits `TRIM_DATA_SHARE_PATHS` with `IFS=: read -ra`, falls back to `TRIM_PKGVAR`.
-- `TRIM_PKGVAR`: `settings`, PID files, `gateway.log`, `cleanuparr.out`.
+- `TRIM_PKGVAR`: `settings`, PID files, `gateway.log`, `cleanuparr.out` (renamed to `cleanuparr.out.1` at each launch of Cleanuparr, one copy kept).
 - No access to user folders (no `disable_authorization_path`). Unlinked-download features that read download folders would need it.
 
 ## Build
