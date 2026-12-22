@@ -65,6 +65,7 @@ Output `dist/cleanuparr.fpk` (~160 MB). `tools/fixperms.py` sets root owner, 075
 ## Tests
 
 - `tests/integration.sh [fpk]` (default `dist/cleanuparr.fpk`; `APP=cleanuparr PREFIX=/app/cleanuparr PORT=21011 SHARE=Cleanuparr OK="200"`: the SPA answers 200 before and after setup). Run it in WSL before tagging: `MSYS_NO_PATHCONV=1 wsl -d Debian --cd /mnt/d/Projects/NAS/fpk/Cleanuparr-fygoos -- bash tests/integration.sh`. CI runs it too.
+- `tests/scripts.sh`: `package/cmd` alone, without a built package, with fake programs (slow start, stop during a start, stale socket, replaced binaries, port, data folder, uninstall). Not as root; needs perl and ss, about 20 s: `MSYS_NO_PATHCONV=1 wsl -d Debian -u nobody --cd <repo> -e bash -c 'bash <(tr -d "\r" < tests/scripts.sh) package/cmd'` (`tr` because a Windows checkout has CRLF). It runs copies in a temporary folder that stands for `/`. Not in CI yet.
 - CI runs `tests/integration.sh` on x86-64 and on a native ARM64 runner (`ubuntu-24.04-arm`, job `test-arm64` in `release.yml`); both must pass before a release.
 - Manual checks: `ss -ltn` shows Cleanuparr on `127.0.0.1:41111` only; `/app/cleanuparr/health` answers 200; the page carries `window['_server_base_path'] = '/app/cleanuparr'`.
 - CSP: test pages in a browser from Windows on the WSL port, first with `-csp report`, and look for `csp` lines in `gateway.log`.
