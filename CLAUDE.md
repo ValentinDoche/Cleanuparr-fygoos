@@ -6,13 +6,15 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 - English everywhere (code, commits, README, package texts). One commit per feature. No Co-Authored-By or other attribution line.
 - LF line endings (scripts in CRLF break on the NAS). On Windows, Python writes with `newline='\n'`, `encoding='utf-8'`.
-- Downloads of upstream releases need no confirmation. Push only when asked. Releases only through CI: push tag `v<manifest version>`; `.github/workflows/release.yml` lints, builds, runs `tests/integration.sh` and publishes `dist/cleanuparr.fpk` only if everything passes (see `../CLAUDE.md`).
+- Downloads of upstream releases need no confirmation. Push only when asked. Releases only through CI: push tag `v<manifest version>`; `.github/workflows/release.yml` lints, builds, runs `tests/integration.sh` (x86-64 and ARM64), installs and upgrades the package on a real FygoOS (`fygoos-test.yml` of openspeedtest-fygoos) and publishes `dist/cleanuparr.fpk` only if everything passes (see `../CLAUDE.md`). No previews: a version goes straight to a release.
+- Release notes: a `## <version>` section on top of `CHANGELOG.md`, published as is; a missing or malformed one stops the release. First line: the upstream version with a link to its release notes. Then `### Features`, `### Fixes`, `### Core` (upstream app update, gateway-fygoos) and `### CI/CD` (only when the build, test or release process changes, not the tests a version went through), in this order, only those with entries. One change per line, short and professional, ending with a link to the commit that makes it: `- Change. ([abc1234](https://github.com/<owner>/<repo>/commit/abc1234))`. List what changed since the last release, never a loose paragraph. `changelog` in the manifest (shown in the App Center): the same Features, Fixes and Core in one line.
+- gateway-fygoos is pinned in `src/go.mod`, like a `package.json`. `check-upstream.yml` (every 8 h) bumps it on `main` when gateway-fygoos has a new minor or patch tag: it ships with the next version of the app, no release for the gateway alone. Exception: a security version (a line `Security: ...` in the tag message) bumps the package revision, tags and releases by itself, tests included. A major version opens an issue. A failed release opens an issue.
 - Never change the gateway-fygoos sources from here; report what the gateway lacks.
 - `.gitignore`: `dist/`, `.cache/`, `.build/` (staging), `*.fpk`.
 
 ## Manifest
 
-- `appname=cleanuparr`, `version=<Cleanuparr x.y.z>-<r>` (currently `2.11.4-1`). `CLEANUPARR_VERSION` in `build.sh` must match.
+- `appname=cleanuparr`, `version=<Cleanuparr x.y.z>-<r>` (currently `2.11.4-2`). `CLEANUPARR_VERSION` in `build.sh` must match.
 - `maintainer=Cleanuparr`, `maintainer_url=https://cleanuparr.github.io/Cleanuparr/`, `distributor=ValentinD`.
 - `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, ARM64 + x86-64 runtimes, ~160 MB).
 - `desc`: one sentence. No reverse proxy note (no special settings needed). No category.
@@ -34,6 +36,8 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 ## Forms
 
+- No empty form (`[]`): FygoOS 1.2.1010 refuses the package. Leave the file out.
+- A switch that is off has no `initValue`: FygoOS shows the string `"false"` as on, and refuses a JSON boolean.
 - `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
 - `wizard/config`: `wizard_port` ("Other apps on the NAS can use Cleanuparr's API at http://127.0.0.1:<port>."), switch `wizard_port_access` ("Lets other devices reach Cleanuparr on this port."), radio `wizard_open_mode` "Desktop icon opens".
 - `wizard/uninstall`: keep / delete data.
@@ -60,11 +64,11 @@ Output `dist/cleanuparr.fpk` (~160 MB). `tools/fixperms.py` sets root owner, 075
 - Manual checks: `ss -ltn` shows Cleanuparr on `127.0.0.1:41111` only; `/app/cleanuparr/health` answers 200; the page carries `window['_server_base_path'] = '/app/cleanuparr'`.
 - CSP: test pages in a browser from Windows on the WSL port, first with `-csp report`, and look for `csp` lines in `gateway.log`.
 - `curl -m 5` everywhere; `pkill -x`, never `pkill -f` with a pattern contained in the command. Clean up only processes you start (other agents may run test gateways in WSL).
-- Final test on nas01 by the user before a release.
+- CI tests on FygoOS in an x86-64 VM: install on 1.2.1010 (`os_min_version`), then on the latest FygoOS a new install, the upgrade from the previous release, the window, the port, External access. Screens: artifact `fygoos-screens`.
 
 ## README
 
-Written for the person who installs the app: plain words, one idea per point, what they see and do first, technical details only under "For developers". Icon, title, one paragraph, release badge only. Screenshots in `docs/screenshots/` are provided by the user (rename the file when a screenshot changes). Sections: Features, Install, Who can open Cleanuparr, Updates, For developers (Build, How it works), Credits.
+Written for the person who installs the app: plain words, one idea per point, what they see and do first, technical details only under "For developers". Icon, title, one paragraph, release badge only. Every image in `docs/screenshots/` is taken on FygoOS and renewed by each release (`hero` is the app window on `background.png`, the bare FygoOS desktop); a missing one blocks the release. Sections: Features, Install, Who can open Cleanuparr, Updates, For developers (Build, How it works), Credits.
 
 ## Project specifics
 
@@ -75,4 +79,4 @@ Written for the person who installs the app: plain words, one idea per point, wh
 - **Auth**: first launch asks for an admin account (optional 2FA, Plex). "Disable authentication for local addresses" must stay off: through the gateway every request comes from 127.0.0.1 (Cleanuparr reads `X-Forwarded-For` only with "Trust forwarded headers").
 - **Theme**: `index.html` and `ThemeService` use `matchMedia('(prefers-color-scheme: dark)')`, preference `system` by default (`cleanuparr-theme` in localStorage): `-theme` alone is enough.
 - **CSP**: `-csp enforce` without `-csp-extra`; no violation in report mode on setup, login, dashboard, logs, events, strikes, seeker stats and every settings page. The service worker `sw.js` is same-origin. The bundled charting library contains maplibre/ELK worker code, unused by Cleanuparr's pages.
-- **Update procedure**: set `CLEANUPARR_VERSION` in `build.sh` and `version=<version>-1`, build (downloads and verifies), test in WSL, user test on nas01, release.
+- **Update procedure**: set `CLEANUPARR_VERSION` in `build.sh` and `version=<version>-1`, build (downloads and verifies), test in WSL, push the tag.

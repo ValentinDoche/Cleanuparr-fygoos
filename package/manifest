@@ -12,4 +12,4 @@ desktop_uidir=ui
 desktop_applaunchname=cleanuparr.main
 checkport=false
 ctl_stop=true
-changelog=Cleanuparr 2.11.4: aMule support, email and webhook notifications, system health notifications. Orphaned files are no longer deleted in dry run mode.
+changelog=Cleanuparr 2.11.4. Features: Cleanuparr in a FygoOS window, one package for ARM64 and x86-64. Port for the other apps on the NAS, optional External access. Fixes: Installation on FygoOS 1.2.1010, which refused the package. External access is shown as off in the install form when it is off. Core: Cleanuparr updated from 2.11.3 to 2.11.4. Shared gateway gateway-fygoos v1.1.3.
