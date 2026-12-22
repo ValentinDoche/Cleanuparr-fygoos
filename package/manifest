@@ -1,5 +1,5 @@
 appname=cleanuparr
-version=2.11.4-2
+version=2.11.5-1
 display_name=Cleanuparr
 desc=<p>Cleans up stalled, slow, failed and unwanted downloads for the *arr apps and download clients.</p><p><br><a href="https://github.com/ValentinDoche/Cleanuparr-fygoos">Package repository</a></p>
 source=thirdparty
