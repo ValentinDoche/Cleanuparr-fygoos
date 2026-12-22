@@ -19,16 +19,31 @@ arch() {
 cleanuparr_bin() { echo "${TRIM_APPDEST}/cleanuparr-$(arch)/bin/Cleanuparr"; }
 gateway_bin() { echo "${TRIM_APPDEST}/bin/gateway-$(arch)"; }
 
-# Print the PID of a component if it is running and really is our binary.
-pid_of() {
-  local pid exe
+bin_of() {
   case "$1" in
-    cleanuparr) exe="$(cleanuparr_bin)" ;;
-    gateway)    exe="$(gateway_bin)" ;;
+    cleanuparr) cleanuparr_bin ;;
+    gateway)    gateway_bin ;;
   esac
+}
+
+# Print the PID of a component if it is running and really is our binary, even
+# if an update replaced the file since: the kernel then adds " (deleted)" to its
+# path, or shows the folder it was moved to. No readlink -f: that folder may be
+# gone.
+pid_of() {
+  local pid exe real
+  exe="$(bin_of "$1")"
   pid="$(head -n 1 "${TRIM_PKGVAR}/$1.pid" 2>/dev/null | tr -d '[:space:]')"
   [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null || return 1
-  [ "$(readlink -f "/proc/${pid}/exe" 2>/dev/null)" = "$exe" ] && echo "$pid"
+  real="$(readlink "/proc/${pid}/exe" 2>/dev/null)"
+  real="${real% (deleted)}"
+  if [ "$real" != "$exe" ]; then
+    case "$real" in *"${exe#"$TRIM_APPDEST"}") ;; *) return 1 ;; esac
+    # Other packages ship a gateway with the same file name: check its prefix.
+    [ "$1" != gateway ] \
+      || tr '\0' '\n' < "/proc/${pid}/cmdline" 2>/dev/null | grep -qx /app/cleanuparr || return 1
+  fi
+  echo "$pid"
 }
 
 # Cleanuparr's data (config, databases, logs) lives in the "Cleanuparr" shared
