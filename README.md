@@ -9,7 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/ValentinDoche/Cleanuparr-fygoos?label=release)](../../releases/latest)
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_me-2EA44F?logo=kofi&logoColor=white)](https://ko-fi.com/valentindoche/donate)
 
-<img src="docs/screenshots/hero.png" width="860" alt="Cleanuparr running in a FygoOS window">
+<img src="docs/screenshots/hero-2.11.4-2.png" width="860" alt="Cleanuparr running in a FygoOS window">
 
 </div>
 
