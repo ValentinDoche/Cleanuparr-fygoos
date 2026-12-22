@@ -46,16 +46,44 @@ pid_of() {
   echo "$pid"
 }
 
-# Cleanuparr's data (config, databases, logs) lives in the "Cleanuparr" shared
-# folder, visible in Files. Falls back to TRIM_PKGVAR if the share is missing.
-data_dir() {
+# Print the "Cleanuparr" shared folder. A path may end with a slash.
+share_dir() {
   local d shares=()
   IFS=: read -ra shares <<< "${TRIM_DATA_SHARE_PATHS:-}"
-  for d in "${shares[@]}" \
+  for d in "${shares[@]%/}" \
     "/var/apps/${TRIM_APPNAME:-cleanuparr}/shares/Cleanuparr" "/var/apps/${TRIM_APPNAME:-cleanuparr}/share/Cleanuparr"; do
-    case "$d" in */Cleanuparr) [ -d "$d" ] && { echo "$d"; return; } ;; esac
+    case "$d" in */Cleanuparr) [ -d "$d" ] && { echo "$d"; return 0; } ;; esac
   done
-  echo "${TRIM_PKGVAR}"
+  return 1
+}
+
+# What Cleanuparr writes in its config folder (SQLite adds -wal, -shm, -journal).
+DATA_FILES=(jwt-key.bin plex-client-id.txt cleanuparr.json)
+for f in cleanuparr.db events.db users.db; do
+  DATA_FILES+=("$f" "$f-wal" "$f-shm" "$f-journal")
+done
+DATA_DIRS=(DataProtection-Keys logs)
+
+# Does folder $1 hold anything of Cleanuparr's?
+has_data() {
+  local f
+  for f in "${DATA_FILES[@]}" "${DATA_DIRS[@]}"; do
+    [ -e "$1/$f" ] || [ -L "$1/$f" ] && return 0
+  done
+  return 1
+}
+
+# Cleanuparr's data (config, databases, logs) lives in the shared folder,
+# visible in Files. TRIM_PKGVAR is used if the share is missing, or if the share
+# holds nothing of Cleanuparr's while TRIM_PKGVAR does: an install never moves
+# away from its data.
+data_dir() {
+  local d
+  if d="$(share_dir)" && { has_data "$d" || ! has_data "${TRIM_PKGVAR}"; }; then
+    echo "$d"
+  else
+    echo "${TRIM_PKGVAR}"
+  fi
 }
 
 # Write stdin to a file through a temporary file in the same folder, then

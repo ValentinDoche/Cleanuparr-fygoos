@@ -45,8 +45,13 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 ## Data
 
-- Shared folder `Cleanuparr` (`config/resource` `data-share`, rw for `cleanuparr`): `cleanuparr.db`, `events.db`, `users.db`, `jwt-key.bin`, `DataProtection-Keys/`, `logs/`, optional `cleanuparr.json`. `data_dir` splits `TRIM_DATA_SHARE_PATHS` with `IFS=: read -ra`, falls back to `TRIM_PKGVAR`.
+- Shared folder `Cleanuparr` (`config/resource` `data-share`, rw for `cleanuparr`): `cleanuparr.db`, `events.db`, `users.db`, `jwt-key.bin`, `DataProtection-Keys/`, `logs/`, `plex-client-id.txt` (Plex sign-in), optional `cleanuparr.json`. `share_dir` splits `TRIM_DATA_SHARE_PATHS` with `IFS=: read -ra` (a final `/` is accepted); `data_dir` uses the share as soon as it holds anything of Cleanuparr's (`DATA_FILES`, `DATA_DIRS` in `cmd/common`), with or without `cleanuparr.db` (PostgreSQL). It uses `TRIM_PKGVAR` only without a share, or when the share holds nothing of Cleanuparr's and `TRIM_PKGVAR` does.
 - `TRIM_PKGVAR`: `settings`, PID files, `gateway.log`, `cleanuparr.out` (renamed to `cleanuparr.out.1` at each launch of Cleanuparr, one copy kept).
+- `uninstall_callback` (choice "Delete it" only) deletes by name, never a whole folder:
+  - Cleanuparr's files, in the share and in `TRIM_PKGVAR` (fallback): `cleanuparr.db`, `events.db`, `users.db` with their `-wal`, `-shm`, `-journal`, `jwt-key.bin`, `plex-client-id.txt`, `cleanuparr.json`, `DataProtection-Keys/`, `logs/`. When an upstream version writes a new file there, add it to `DATA_FILES` or `DATA_DIRS` in `cmd/common`.
+  - The package's files, in `TRIM_PKGVAR`: `settings`, `cleanuparr.pid`, `gateway.pid`, `gateway.log`, `cleanuparr.out`, `cleanuparr.out.1`, and temporary files of `safe_write`.
+  - Checks: the resolved path is in `/vol*` or `/var/apps/cleanuparr` and ends in `/Cleanuparr` (share) or `/cleanuparr`, `/cleanuparr/var` (`TRIM_PKGVAR`); the folder holds a Cleanuparr database (share) or our `settings` (`TRIM_PKGVAR`). The script then works from inside the folder with relative names. A directory with a mount in it is kept. A link with one of these names is deleted, its target is kept and named in a message.
+  - What stays, a refusal or a missing folder writes a message; exit 0 always: the effect of an error code on FygoOS is not known.
 - No access to user folders (no `disable_authorization_path`). Unlinked-download features that read download folders would need it.
 
 ## Build

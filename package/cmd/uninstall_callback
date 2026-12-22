@@ -1,11 +1,125 @@
 #!/bin/bash
 # Delete Cleanuparr's data (settings, databases, logs) only if the user asked to.
+# The shared folder also belongs to the user: only the files that Cleanuparr and
+# this package write are deleted, by name, never the folder or anything else.
 . "$(dirname "$0")/common"
-if [ "${wizard_delete_data:-false}" = "true" ]; then
-  for d in "${TRIM_PKGVAR}" "$(data_dir)"; do
-    case "$d" in
-      /vol*|/var/apps/*) find "$d" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} + ;;
-    esac
+
+# Written by this package in TRIM_PKGVAR. DATA_FILES and DATA_DIRS (common) are
+# written by Cleanuparr.
+VAR_FILES=(settings cleanuparr.pid gateway.pid gateway.log cleanuparr.out cleanuparr.out.1)
+
+# Tell the user, but let the uninstall go on: what FygoOS does with an error
+# code here is not known.
+report() {
+  echo "$1"
+  [ -n "${TRIM_TEMP_LOGFILE:-}" ] && echo "$1" >> "$TRIM_TEMP_LOGFILE"
+  return 0
+}
+
+# Is the current folder, whose resolved path is $2, ours? $1: var or share. Both
+# its place and its content must match: another folder can have the same name.
+deletable() {
+  local f
+  case "$1" in
+    var)
+      [[ "$2" =~ ^/vol[^/]*/(.+/)?cleanuparr(/var)?$ || "$2" = /var/apps/cleanuparr/var ]] || return 1
+      grep -q '^port_access=' ./settings 2>/dev/null
+      ;;
+    share)
+      [[ "$2" =~ ^/vol[^/]*/(.+/)?Cleanuparr$ || "$2" =~ ^/var/apps/cleanuparr/shares?/Cleanuparr$ ]] || return 1
+      for f in cleanuparr.db events.db users.db; do [ -f "./$f" ] && return 0; done
+      return 1
+      ;;
+    *) return 1 ;;
+  esac
+}
+
+# Is something mounted on this folder or below it? Yes if it cannot be known.
+has_mount() {
+  local mp _
+  [ -r /proc/self/mountinfo ] || return 0
+  while read -r _ _ _ _ mp _; do
+    # A space is written \040. %b needs \0040, or it would take the next digit too.
+    printf -v mp '%b' "${mp//\\/\\0}"
+    [[ "$mp" = "$1" || "$mp" = "$1"/* ]] && return 0
+  done < /proc/self/mountinfo
+  return 1
+}
+
+# Delete the link $2 of the current folder, whose resolved path is $1. Its target
+# is not ours to delete: say where it is.
+drop_link() {
+  local target
+  target="$(readlink -f -- "./$2")" || target="$(readlink -- "./$2")"
+  rm -f -- "./$2" && report "$1/$2 was a link: the link is deleted, its target is left in place: $target. Delete it in Files if you no longer need it."
+}
+
+# Print the first names left in the current folder.
+left_names() {
+  local names=() n out=""
+  shopt -s nullglob dotglob
+  names=(*)
+  for n in "${names[@]:0:5}"; do out+="${out:+, }${n//[[:cntrl:]]/?}"; done
+  [ "${#names[@]}" -le 5 ] || out+=" and $((${#names[@]} - 5)) more"
+  echo "$out"
+}
+
+# Delete our files in a folder, in a subshell. The script moves into the folder,
+# checks where it really is, then only uses relative names: a link swapped in
+# the path afterwards changes nothing.
+delete_ours() (
+  local kind="$1" real="" left f files one_fs
+  # An empty or relative path would depend on the current folder.
+  case "$2" in /*) real="$(readlink -f -- "$2")" ;; esac
+  if [ -z "$real" ] || [ ! -d "$real" ]; then
+    report "Cleanuparr data not deleted: folder '$2' not found."
+    return 0
+  fi
+  if ! cd -P -- "$real" 2>/dev/null || [ "$(readlink /proc/self/cwd)" != "$real" ]; then
+    report "Cleanuparr data not deleted: cannot open $real. Delete it in Files if you no longer need it."
+    return 0
+  fi
+  if ! deletable "$kind" "$real"; then
+    left="$(left_names)"
+    [ -z "$left" ] || report "Nothing deleted in $real: it does not look like Cleanuparr's data. It contains: $left."
+    return 0
+  fi
+
+  # TRIM_PKGVAR also has the data when the shared folder was missing.
+  files=("${DATA_FILES[@]}")
+  if [ "$kind" = var ]; then
+    files+=("${VAR_FILES[@]}")
+    # Left by an interrupted safe_write.
+    for f in settings.?????? cleanuparr.out.??????; do files+=("$f"); done
+  fi
+  for f in "${files[@]}"; do
+    if [ -L "./$f" ]; then drop_link "$real" "$f"; elif [ -f "./$f" ]; then rm -f -- "./$f"; fi
   done
+
+  one_fs=()
+  rm --one-file-system -f 2>/dev/null && one_fs=(--one-file-system)
+  for f in "${DATA_DIRS[@]}"; do
+    if [ -L "./$f" ]; then
+      drop_link "$real" "$f"
+    elif [ -d "./$f" ]; then
+      if has_mount "$real/$f"; then
+        report "Not deleted: $real/$f, another folder is mounted in it."
+      else
+        rm -rf "${one_fs[@]}" -- "./$f"
+      fi
+    fi
+  done
+  left="$(left_names)"
+  [ -z "$left" ] || report "Left in $real: $left. Delete it in Files if you no longer need it."
+  return 0
+)
+
+if [ "${wizard_delete_data:-false}" = "true" ]; then
+  delete_ours var "${TRIM_PKGVAR}"
+  if share="$(share_dir)"; then
+    delete_ours share "$share"
+  else
+    report "Cleanuparr shared folder not found: nothing was deleted there. If it still exists, delete it in Files."
+  fi
 fi
 exit 0
