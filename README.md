@@ -4,81 +4,99 @@
 
 # Cleanuparr for FygoOS
 
-[Cleanuparr](https://cleanuparr.github.io/Cleanuparr/), which cleans up stalled, slow and unwanted downloads for the *arr apps and download clients, packaged natively for the FygoOS (fnOS) App Center.
+[Cleanuparr](https://cleanuparr.github.io/Cleanuparr/) removes stalled, slow, failed and unwanted downloads from Sonarr, Radarr and your download client. This package installs it on FygoOS (fnOS), without Docker.
 
-[![Release](https://img.shields.io/github/v/release/ValentinDoche/Cleanuparr-fygoos?include_prereleases&label=release)](../../releases/latest)
+[![Release](https://img.shields.io/github/v/release/ValentinDoche/Cleanuparr-fygoos?include_prereleases&label=release)](../../releases)
 
 </div>
 
 ## Features
 
-- **Opens in a FygoOS window** through the system gateway: no port to open, FygoOS login required, then Cleanuparr's own login.
-- **API for other apps on the NAS** at `http://127.0.0.1:<port>/app/cleanuparr`, always on.
-- **Optional external access** on the same port, for other devices, remote access or a reverse proxy, and the choice to open the desktop icon in a FygoOS window or a new browser tab. Changes apply within 5 seconds.
-- **No Docker**: the official Cleanuparr release plus the shared FygoOS gateway. One package for ARM64 and x86-64.
-- **Follows the FygoOS theme** when Cleanuparr's theme is on **System** (the default).
-- **Data in a `Cleanuparr` shared folder**, visible in Files.
-- **Updates through the package**: new Cleanuparr releases are detected automatically and shipped as new packages.
-- **Admin-only** desktop entry.
+- Opens in a window on the FygoOS desktop, for administrators.
+- Closed to your network by default.
+- Can be opened to other devices if you want.
+- Follows the light or dark theme of FygoOS, when Cleanuparr's theme is on **System** (the default).
+- Works on ARM64 and x86-64 NAS, with the same package.
+- Keeps its data in a `Cleanuparr` shared folder, visible in Files.
 
 ## Install
 
-1. Download `cleanuparr.fpk` from the [latest release](../../releases/latest), or [build it](#build).
-2. In FygoOS, open **App Center → Manual install** and pick the file. The package is unsigned, so FygoOS shows a warning.
+1. Download `cleanuparr.fpk` from the [releases page](../../releases).
+2. In FygoOS, open **App Center → Manual install** and pick the file. FygoOS shows a warning because the package is not signed.
 3. Open **Cleanuparr** from the desktop and create an account.
 
-## Port and external access
+## Who can open Cleanuparr
 
-The desktop window uses the FygoOS gateway at `/app/cleanuparr/`, so it needs no port. Cleanuparr also has a port (default 11011), set in **App Settings → Settings → Edit**:
+After the install, only FygoOS administrators can open Cleanuparr, from the desktop. Nothing is open on your network.
 
-- **External access off**: the port only answers on the NAS itself.
-- **External access on**: other devices, remote access or a reverse proxy can reach Cleanuparr on the port. You can then choose whether the desktop icon opens a FygoOS window or a new browser tab.
+To open it from other devices, turn on **External access** in **App Settings → Settings → Edit**. Then go to `http://<NAS IP>:11011`, for example `http://192.168.1.20:11011`, and sign in to Cleanuparr.
 
-Cleanuparr's base path is `/app/cleanuparr`; requests without it get it added, so `http://<NAS IP>:<port>/` works too.
+| | External access off | External access on |
+|---|---|---|
+| FygoOS desktop | Yes | Yes |
+| Other apps on the NAS, at `http://127.0.0.1:11011` | Yes | Yes |
+| Other devices on your network | No | Yes |
+
+### Other settings
+
+You find these in **App Settings → Settings → Edit** too:
+
+- **Port**: 11011 by default. Change it if another app already uses it.
+- **Desktop icon opens**: a FygoOS window, or a new browser tab. The tab only works with External access on.
 
 ### Connecting the other apps
 
-Cleanuparr reaches the other FygoOS packages on the NAS through their localhost ports. In **Settings → Media Managers** and **Download Clients**, use:
+In Cleanuparr, add your apps in **Settings → Media Managers** and **Download Clients**. For the FygoOS packages of this series, use:
 
-- Sonarr, Radarr, Prowlarr: `http://127.0.0.1:<app port>/app/<app>` (e.g. `http://127.0.0.1:8989/app/sonarr`).
-- qBittorrent (package `qbittorrent-nox`): `http://127.0.0.1:<qBittorrent port>`, without a path.
+| App | Address |
+|---|---|
+| Sonarr | `http://127.0.0.1:8989` |
+| Radarr | `http://127.0.0.1:7878` |
+| Prowlarr | `http://127.0.0.1:9696` |
+| qBittorrent | `http://127.0.0.1:8080` |
+
+These are the default ports. Use yours if you changed them.
 
 ### Security
 
-- The FygoOS window runs on the FygoOS origin: a flaw in Cleanuparr's web UI could act with your FygoOS session. For a separate origin, turn on External access and open Cleanuparr in a new browser tab, or use a reverse proxy on its own subdomain with HTTPS. The gateway also enforces a Content-Security-Policy that blocks injected scripts, which reduces but does not remove the risk.
-- The new browser tab is plain HTTP. Beyond your LAN, put HTTPS in front with a reverse proxy.
-- Keep **Disable authentication for local addresses** off: through the gateway, every request comes from the NAS itself.
-- Cleanuparr's databases (with the API keys of your apps and download clients) are in the `Cleanuparr` shared folder: anyone who can open that folder in Files can read them.
-- The package sets Cleanuparr's port, bind address and base path; `cleanuparr.json` in the shared folder must not set `PORT`, `BIND_ADDRESS` or `BASE_PATH`.
+- Port 11011 uses HTTP, without encryption. To use Cleanuparr from the internet, put a reverse proxy with HTTPS in front of it.
+- The FygoOS window shares its address with FygoOS, so a security flaw in Cleanuparr could reach your FygoOS session. The package blocks injected scripts to reduce this risk. Opening Cleanuparr in a new browser tab avoids it.
+- In Cleanuparr, keep **Disable authentication for local addresses** off. Every visit goes through the gateway on the NAS, so Cleanuparr would let everyone in without a login.
+- The `Cleanuparr` shared folder contains the API keys of your apps and download clients. Only share it with people you trust.
+- Don't set `PORT`, `BIND_ADDRESS` or `BASE_PATH` in `cleanuparr.json`: Cleanuparr would not start. The package sets them.
 
 ## Updates
 
-Cleanuparr has no built-in updater; its **Status Check** setting only shows when a new version is out. New versions come as new packages in the App Center. A GitHub workflow checks for new Cleanuparr releases every 8 hours and opens an issue when one is out.
+Install the new `.fpk` over the old one: your data stays. Cleanuparr's **Status Check** setting only tells you that a new version exists. This repository checks for new Cleanuparr versions every 8 hours.
 
-## Build
+## For developers
 
-Requirements: Go, Python 3, curl, unzip and [fnpack](https://developer.fnnas.com/docs/cli/fnpack/).
+### Build
+
+You need Go, Python 3, curl, unzip and [fnpack](https://developer.fnnas.com/docs/cli/fnpack/).
 
 ```bash
 FNPACK=/path/to/fnpack ./build.sh
 ```
 
-The script downloads the Cleanuparr releases set in `build.sh` (`CLEANUPARR_VERSION`), checks each archive against the SHA-256 published by GitHub, compiles the gateway and packs `dist/cleanuparr.fpk` (unsigned, for local install).
+The result is `dist/cleanuparr.fpk`. The script downloads the official Cleanuparr version set in `build.sh` (`CLEANUPARR_VERSION`), checks it and adds the gateway.
 
-## How it works
+### How it works
 
-Cleanuparr can't listen on a Unix socket, which the FygoOS gateway needs. So Cleanuparr listens on `127.0.0.1:41111` with base path `/app/cleanuparr`, and the shared gateway ([gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos)) forwards to it from the gateway socket and from the chosen port. Cleanuparr itself is never exposed directly. The package holds both runtimes (`cleanuparr-arm64/`, `cleanuparr-amd64/`) and starts the one for the NAS.
+Two programs run on the NAS:
+
+1. **Cleanuparr**, on port 41111. This port only answers on the NAS itself, even with External access on.
+2. **The gateway** ([gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos)), which receives the visits from the FygoOS window and from the Cleanuparr port, and passes them to Cleanuparr.
+
+FygoOS serves the app under `/app/cleanuparr`, which is set as Cleanuparr's base path. On port 11011, the gateway adds `/app/cleanuparr` by itself.
 
 | Path | Content |
 |---|---|
-| `src/go.mod` | Pins the [gateway-fygoos](https://github.com/ValentinDoche/gateway-fygoos) version that `build.sh` compiles. |
-| `package/manifest` | App metadata. |
-| `package/cmd/` | Lifecycle scripts. `main` starts, stops and checks Cleanuparr and the gateway; the callbacks save the settings; uninstall can delete Cleanuparr's data. |
-| `package/wizard/` | Install, settings and uninstall forms. |
-| `package/app/ui/config` | Desktop entry using the FygoOS gateway (`/app/cleanuparr`). |
-| `tests/integration.sh` | Installs and runs the built package, then checks the socket, port, External access and desktop entry. |
-| `tools/fixperms.py` | Sets file owners and modes in the `.fpk` (needed when building on Windows). |
+| `package/` | What FygoOS installs: app details, start and stop scripts, settings forms, icons. |
+| `src/go.mod` | The gateway version. |
+| `tests/integration.sh` | Installs and runs the package, then checks it. |
+| `tools/` | Scripts used by `build.sh`. |
 
 ## Credits
 
-[Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) by the Cleanuparr contributors, GPL-3.0. This package ships the unmodified official release; its source is at https://github.com/Cleanuparr/Cleanuparr. The icon is Cleanuparr's. This repository adds the FygoOS packaging.
+[Cleanuparr](https://github.com/Cleanuparr/Cleanuparr) is made by the Cleanuparr contributors (GPL-3.0 license), and so is the icon. This package contains the unmodified official release; its source code is at https://github.com/Cleanuparr/Cleanuparr. This repository only adds what FygoOS needs.
