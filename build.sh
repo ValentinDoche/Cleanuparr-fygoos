@@ -11,7 +11,7 @@ cd "$(dirname "$0")"
 FNPACK="${FNPACK:-fnpack}"
 FNPACK="$(command -v "$FNPACK" || realpath "$FNPACK")"
 
-CLEANUPARR_VERSION=2.11.3
+CLEANUPARR_VERSION=2.11.4
 PKG_VERSION="$(sed -n 's/^version=//p' package/manifest)"
 [ "${PKG_VERSION%-*}" = "$CLEANUPARR_VERSION" ] \
   || { echo "manifest version $PKG_VERSION does not match Cleanuparr $CLEANUPARR_VERSION" >&2; exit 1; }

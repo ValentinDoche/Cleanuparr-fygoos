@@ -1,5 +1,5 @@
 appname=cleanuparr
-version=2.11.3-2
+version=2.11.4-1
 display_name=Cleanuparr
 desc=<p>Cleans up stalled, slow, failed and unwanted downloads for the *arr apps and download clients.</p><p><br><a href="https://github.com/ValentinDoche/Cleanuparr-fygoos">Package repository</a></p>
 source=thirdparty
@@ -11,4 +11,4 @@ desktop_uidir=ui
 desktop_applaunchname=cleanuparr.main
 checkport=false
 ctl_stop=true
-changelog=First release: Cleanuparr 2.11.3, native, in a FygoOS window that follows the NAS theme. One package for ARM64 and x86-64. Content-Security-Policy in the FygoOS window, localhost API port for the other apps, optional external access.
+changelog=Cleanuparr 2.11.4: aMule support, email and webhook notifications, system health notifications. Orphaned files are no longer deleted in dry run mode.
