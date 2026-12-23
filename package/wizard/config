@@ -6,7 +6,7 @@
         "type": "text",
         "field": "wizard_port",
         "label": "Port",
-        "helpText": "Other apps on the NAS can use Cleanuparr's API at http://127.0.0.1:<port>.",
+        "helpText": "Other apps on the NAS use this port to reach Cleanuparr.",
         "initValue": "11011",
         "rules": [
           { "required": true, "message": "Enter a port" },
