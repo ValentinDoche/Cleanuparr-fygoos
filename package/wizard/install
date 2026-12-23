@@ -4,17 +4,13 @@
     "items": [
       {
         "type": "tips",
-        "helpText": "Cleanuparr opens in a FygoOS window. On first launch, create an account. The port lets other apps on the NAS use Cleanuparr's API; External access also opens it to your network."
-      },
-      {
-        "type": "switch",
-        "field": "wizard_port_access",
-        "label": "External access"
+        "helpText": "Cleanuparr opens in a FygoOS window. On first launch, create an account."
       },
       {
         "type": "text",
         "field": "wizard_port",
         "label": "Port",
+        "helpText": "Other apps on the NAS use this port to reach Cleanuparr. Keep 11011 unless another app already uses it.",
         "initValue": "11011",
         "rules": [
           { "required": true, "message": "Enter a port" },
@@ -23,6 +19,12 @@
             "message": "Use a port between 1024 and 65535"
           }
         ]
+      },
+      {
+        "type": "switch",
+        "field": "wizard_port_access",
+        "label": "External access",
+        "helpText": "Lets other devices reach Cleanuparr on this port."
       }
     ]
   }

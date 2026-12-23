@@ -40,7 +40,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 - No empty form (`[]`): FygoOS 1.2.1010 refuses the package. Leave the file out.
 - A switch that is off has no `initValue`: FygoOS shows the string `"false"` as on, and refuses a JSON boolean.
-- `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
+- `wizard/install`: short `tips` (opens in a FygoOS window, create an account), `wizard_port` ("Other apps on the NAS use this port to reach Cleanuparr. Keep 11011 unless another app already uses it."), switch `wizard_port_access` (same text as in `wizard/config`). Port comes first in both forms.
 - `wizard/config`: `wizard_port` ("Other apps on the NAS can use Cleanuparr's API at http://127.0.0.1:<port>."), switch `wizard_port_access` ("Lets other devices reach Cleanuparr on this port.").
 - `wizard/uninstall`: keep / delete data.
 - Short plain helpText, no HTML entities, no over-explaining.
