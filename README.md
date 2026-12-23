@@ -29,6 +29,11 @@ You need **FygoOS 1.2.1010 or later** (System Settings → Device Information sh
 1. Download `cleanuparr.fpk` from the [latest release](../../releases/latest).
 2. In FygoOS, open **App Center → Manual install** and pick the file. FygoOS shows a warning because the package is not signed.
 3. Open **Cleanuparr** from the desktop and create an account.
+4. In Cleanuparr, [add your apps](#connecting-the-other-apps).
+5. Open **Settings → Queue Cleaner** and turn on **Enabled**.
+6. On the same page, choose what to remove. [Cleanuparr's documentation](https://cleanuparr.github.io/docs/configuration/queue-cleaner/) explains the choices.
+
+Don't skip steps 4 to 6: by default, Cleanuparr cleans nothing.
 
 <table>
   <tr>
