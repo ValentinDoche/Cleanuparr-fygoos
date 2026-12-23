@@ -50,7 +50,7 @@ Don't skip steps 4 to 6: by default, Cleanuparr cleans nothing.
 
 After the install, only FygoOS administrators can open Cleanuparr, from the desktop. Nothing is open on your network.
 
-To open it from other devices, turn on **External access** in **App Settings → Settings → Edit**. Then go to `http://<NAS IP>:11011`, for example `http://192.168.1.20:11011`, and sign in to Cleanuparr.
+To open it from other devices, open **App Center → Installed → Cleanuparr → App Settings**, then **Settings → Edit**, and turn on **External access**. Then go to `http://<NAS IP>:11011`, for example `http://192.168.1.20:11011`, and sign in to Cleanuparr.
 
 | | External access off | External access on |
 |---|---|---|
@@ -58,20 +58,17 @@ To open it from other devices, turn on **External access** in **App Settings →
 | Other apps on the NAS, at `http://127.0.0.1:11011` | Yes | Yes |
 | Other devices on your network | No | Yes |
 
-<table>
-  <tr>
-    <td width="50%"><img src="docs/screenshots/settings-2.11.5-1.png" alt="External access and port"></td>
-    <td width="50%"><img src="docs/screenshots/settings-general-2.11.5-1.png" alt="Address in FygoOS, no port"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>External access and port</sub></td>
-    <td align="center"><sub>Address in FygoOS, no port</sub></td>
-  </tr>
-</table>
+<div align="center">
+
+<img src="docs/screenshots/settings-2.11.5-1.png" width="640" alt="Cleanuparr settings in FygoOS: Port, External access, Desktop icon opens">
+
+<sub>The port, External access and what the desktop icon opens</sub>
+
+</div>
 
 ### Other settings
 
-You find these in **App Settings → Settings → Edit** too:
+You find these in the same place, **App Center → Installed → Cleanuparr → App Settings**, then **Settings → Edit**:
 
 - **Port**: 11011 by default. Change it if another app already uses it.
 - **Desktop icon opens**: a FygoOS window, or a new browser tab. The tab only works with External access on.
