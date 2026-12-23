@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.11.5-2
+
+Cleanuparr 2.11.5 ([upstream release notes](https://github.com/Cleanuparr/Cleanuparr/releases/tag/v2.11.5)).
+
+### Core
+
+- Security update of the shared gateway: gateway-fygoos v1.2.1. ([8d2ad4e](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/8d2ad4e))
+
 ## 2.11.5-1
 
 Cleanuparr 2.11.5 ([upstream release notes](https://github.com/Cleanuparr/Cleanuparr/releases/tag/v2.11.5)).

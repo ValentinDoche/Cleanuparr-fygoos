@@ -1,5 +1,5 @@
 appname=cleanuparr
-version=2.11.5-1
+version=2.11.5-2
 display_name=Cleanuparr
 desc=<p>Cleans up stalled, slow, failed and unwanted downloads for the *arr apps and download clients.</p><p><br><a href="https://github.com/ValentinDoche/Cleanuparr-fygoos">Package repository</a></p>
 source=thirdparty
@@ -12,4 +12,4 @@ desktop_uidir=ui
 desktop_applaunchname=cleanuparr.main
 checkport=false
 ctl_stop=true
-changelog=Cleanuparr 2.11.5. Fixes: A long start (database update, slow NAS) no longer ends in an error: the window shows that Cleanuparr is starting. Stop and start work after an update even if the previous version is still running. After a power cut or a forced stop, a gateway that fails to start is reported instead of the app looking started. The chosen port is kept when the settings are saved without it, instead of going back to 11011. The startup log no longer grows without limit: only the current and the previous one are kept. Uninstalling with "Delete it" removes only Cleanuparr's files: your other files in the shared folder are kept. Core: Cleanuparr updated from 2.11.4 to 2.11.5: fixes high CPU usage caused by a large job history. Shared gateway gateway-fygoos v1.2.0.
+changelog=Security update of the shared gateway, v1.2.1 (changes: https://github.com/ValentinDoche/gateway-fygoos/compare/v1.2.0...v1.2.1).
