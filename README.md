@@ -96,7 +96,11 @@ These are the default ports. Use yours if you changed them.
 
 ## Updates
 
-Install the new `.fpk` over the old one: your data stays. Cleanuparr's **Status Check** setting only tells you that a new version exists. This repository checks for new Cleanuparr versions every 8 hours.
+Download the new `cleanuparr.fpk` from the [latest release](../../releases/latest) and install it over the old one. Your data stays.
+
+Cleanuparr's **Status Check** setting can announce a new version before this package has it.
+
+When you uninstall, you choose whether to keep Cleanuparr's data or delete it. If you delete it, your other files in the `Cleanuparr` shared folder stay, except those in its `logs` and `DataProtection-Keys` folders.
 
 ## For developers
 
