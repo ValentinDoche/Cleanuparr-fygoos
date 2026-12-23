@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.11.5-1
+
+Cleanuparr 2.11.5 ([upstream release notes](https://github.com/Cleanuparr/Cleanuparr/releases/tag/v2.11.5)).
+
+### Fixes
+
+- A long start (database update, slow NAS) no longer ends in an error: the window shows that Cleanuparr is starting. ([cf15644](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/cf15644))
+- Stop and start work after an update even if the previous version is still running. ([2821a22](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/2821a22))
+- After a power cut or a forced stop, a gateway that fails to start is reported instead of the app looking started. ([7330818](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/7330818))
+- The chosen port is kept when the settings are saved without it, instead of going back to 11011. ([8f3b675](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/8f3b675))
+- The startup log no longer grows without limit: only the current and the previous one are kept. ([9391e63](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/9391e63))
+- Uninstalling with "Delete it" removes only Cleanuparr's files: your other files in the shared folder are kept. ([53caf7d](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/53caf7d))
+
+### Core
+
+- Cleanuparr updated from 2.11.4 to 2.11.5: fixes high CPU usage caused by a large job history. ([72139ee](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/72139ee))
+- Shared gateway gateway-fygoos v1.2.0. ([bb3447f](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/bb3447f))
+
 ## 2.11.4-2
 
 Cleanuparr 2.11.4 ([upstream release notes](https://github.com/Cleanuparr/Cleanuparr/releases/tag/v2.11.4)).

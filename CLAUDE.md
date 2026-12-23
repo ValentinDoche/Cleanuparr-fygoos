@@ -16,7 +16,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 - `appname=cleanuparr`, `version=<Cleanuparr x.y.z>-<r>` (currently `2.11.5-1`). `CLEANUPARR_VERSION` in `build.sh` must match.
 - `maintainer=Cleanuparr`, `maintainer_url=https://cleanuparr.github.io/Cleanuparr/`, `distributor=ValentinD`.
-- `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, ARM64 + x86-64 runtimes, ~160 MB).
+- `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, ARM64 + x86-64 runtimes, ~182 MB).
 - `desc`: one sentence. No reverse proxy note (no special settings needed). No category.
 
 ## Upstream binary
@@ -60,7 +60,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 FNPACK=/d/Projects/NAS/fpk/tools/fnpack.exe bash build.sh
 ```
 
-Output `dist/cleanuparr.fpk` (~160 MB). `tools/fixperms.py` sets root owner, 0755 for `cmd/*` and `bin/`, 0644 otherwise, strips CRLF from `cmd/*`.
+Output `dist/cleanuparr.fpk` (~182 MB). `tools/fixperms.py` sets root owner, 0755 for `cmd/*` and `bin/`, 0644 otherwise, strips CRLF from `cmd/*`.
 
 ## Tests
 
