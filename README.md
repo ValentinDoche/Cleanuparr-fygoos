@@ -9,7 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/ValentinDoche/Cleanuparr-fygoos?label=release)](../../releases/latest)
 [![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support_me-2EA44F?logo=kofi&logoColor=white)](https://ko-fi.com/valentindoche/donate)
 
-<img src="docs/screenshots/hero-2.11.5-1.png" width="860" alt="Cleanuparr running in a FygoOS window">
+<img src="docs/screenshots/hero-2.11.5-2.png" width="860" alt="Cleanuparr running in a FygoOS window">
 
 </div>
 
@@ -37,8 +37,8 @@ Don't skip steps 4 to 6: by default, Cleanuparr cleans nothing.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/install-2.11.5-1.png" alt="Install form"></td>
-    <td width="50%"><img src="docs/screenshots/app-center-2.11.5-1.png" alt="Cleanuparr in the App Center"></td>
+    <td width="50%"><img src="docs/screenshots/install-2.11.5-2.png" alt="Install form"></td>
+    <td width="50%"><img src="docs/screenshots/app-center-2.11.5-2.png" alt="Cleanuparr in the App Center"></td>
   </tr>
   <tr>
     <td align="center"><sub>Install form</sub></td>
@@ -60,7 +60,7 @@ To open it from other devices, open **App Center → Installed → Cleanuparr �
 
 <div align="center">
 
-<img src="docs/screenshots/settings-2.11.5-1.png" width="640" alt="Cleanuparr settings in FygoOS: Port, External access, Desktop icon opens">
+<img src="docs/screenshots/settings-2.11.5-2.png" width="640" alt="Cleanuparr settings in FygoOS: Port, External access, Desktop icon opens">
 
 <sub>The port, External access and what the desktop icon opens</sub>
 
