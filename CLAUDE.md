@@ -29,7 +29,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 ## Access: socket, port, External access, Window / New tab
 
-- Cleanuparr listens on `127.0.0.1:41111` with base path `/app/cleanuparr`. The gateway (gateway-fygoos command, pinned in `src/go.mod`, v1.2.1) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 11011): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
+- Cleanuparr listens on `127.0.0.1:41111` with base path `/app/cleanuparr`. The gateway (gateway-fygoos command, pinned in `src/go.mod`, v1.3.0) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 11011): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
 - Gateway flags: `-theme`, `-csp enforce`, `-unavailable "Cleanuparr is starting, try again in a few seconds."`.
 - `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, `open_mode=window|tab`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. A form without `wizard_port` keeps the saved port, then 11011; a missing `wizard_port_access` means off. Port checked: 1024-65535, not 41111, free unless already held by our gateway.
 - `write_entry` rewrites `${TRIM_APPDEST}/ui/config`: gateway iframe (`gatewayPrefix=/app/cleanuparr`, `gatewaySocket=app.sock`) or, with External access + `open_mode=tab`, `"type":"url","protocol":"http","port":"<port>","url":"/app/cleanuparr/"`. `upgrade_callback` calls it again.
