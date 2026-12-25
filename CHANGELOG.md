@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.11.5-3
+
+Cleanuparr 2.11.5 ([upstream release notes](https://github.com/Cleanuparr/Cleanuparr/releases/tag/v2.11.5)).
+
+### Features
+
+- Clearer install form: the port comes first, and the port and External access each have a short explanation. ([c8c55cf](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/c8c55cf))
+- The Port setting says in plain words what the port is for. ([56f1270](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/56f1270))
+- The App Center description names Sonarr and Radarr instead of "*arr apps". ([d350c3e](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/d350c3e))
+
+### Fixes
+
+- The "Desktop icon opens" setting is removed: FygoOS does not apply a change of this setting (seen with Sonarr). The icon opens the FygoOS window, also after an update from an install that had "New browser tab" saved. With External access on, Cleanuparr still opens in a browser at the address of the NAS and the port. ([0607518](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/0607518))
+
+### Core
+
+- Shared gateway updated: gateway-fygoos v1.3.0. ([ee7c1d3](https://github.com/ValentinDoche/Cleanuparr-fygoos/commit/ee7c1d3))
+
 ## 2.11.5-2
 
 Cleanuparr 2.11.5 ([upstream release notes](https://github.com/Cleanuparr/Cleanuparr/releases/tag/v2.11.5)).

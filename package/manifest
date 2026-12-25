@@ -1,5 +1,5 @@
 appname=cleanuparr
-version=2.11.5-2
+version=2.11.5-3
 display_name=Cleanuparr
 desc=<p>Removes stalled, slow, failed and unwanted downloads from Sonarr, Radarr, similar apps and your download client.</p><p><br><a href="https://github.com/ValentinDoche/Cleanuparr-fygoos">Package repository</a></p>
 source=thirdparty
@@ -12,4 +12,4 @@ desktop_uidir=ui
 desktop_applaunchname=cleanuparr.main
 checkport=false
 ctl_stop=true
-changelog=Security update of the shared gateway, v1.2.1 (changes: https://github.com/ValentinDoche/gateway-fygoos/compare/v1.2.0...v1.2.1).
+changelog=Clearer install form and texts. Removed the "Desktop icon opens" setting: FygoOS does not apply its changes. The icon opens the FygoOS window; with External access on, a browser still works at the NAS address and port. Shared gateway v1.3.0.

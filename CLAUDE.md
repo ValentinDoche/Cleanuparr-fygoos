@@ -16,7 +16,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 
 ## Manifest
 
-- `appname=cleanuparr`, `version=<Cleanuparr x.y.z>-<r>` (currently `2.11.5-2`). `CLEANUPARR_VERSION` in `build.sh` must match.
+- `appname=cleanuparr`, `version=<Cleanuparr x.y.z>-<r>` (currently `2.11.5-3`). `CLEANUPARR_VERSION` in `build.sh` must match.
 - `maintainer=Cleanuparr`, `maintainer_url=https://cleanuparr.github.io/Cleanuparr/`, `distributor=ValentinD`.
 - `checkport=false`, no `service_port`, `ctl_stop=true`, `platform=all` (one package, ARM64 + x86-64 runtimes, ~182 MB).
 - `desc`: one sentence. No reverse proxy note (no special settings needed). No category.
