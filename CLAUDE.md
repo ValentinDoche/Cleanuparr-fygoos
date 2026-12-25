@@ -32,7 +32,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 - Cleanuparr listens on `127.0.0.1:41111` with base path `/app/cleanuparr`. The gateway (gateway-fygoos command, pinned in `src/go.mod`, v1.3.0) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 11011): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
 - Gateway flags: `-theme`, `-csp enforce`, `-unavailable "Cleanuparr is starting, try again in a few seconds."`.
 - `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. A form without `wizard_port` keeps the saved port, then 11011; a missing `wizard_port_access` means off. Port checked: 1024-65535, not 41111, free unless already held by our gateway.
-- `ui/config` is static, always the gateway window (`gatewayPrefix=/app/cleanuparr`, `gatewaySocket=app.sock`). FygoOS stores the entry at install and update; a later rewrite of the file has no effect (seen on FygoOS 1.2.1202, issue 3). An old `open_mode` line in `settings` is ignored.
+- `ui/config` is static, always the gateway window (`gatewayPrefix=/app/cleanuparr`, `gatewaySocket=app.sock`). FygoOS stores the entry at install and update; a later rewrite of the file has no effect (seen with Sonarr on FygoOS 1.2.1202, issue 3). An old `open_mode` line in `settings` is ignored.
 - `safe_write` for every file the scripts write (temp file + `mv -f`, refuses symlinks).
 - Admin-only desktop entry (`allUsers:false`, `accessPerm:readonly`).
 

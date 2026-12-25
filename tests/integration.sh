@@ -72,5 +72,8 @@ cp "$W/var/settings" "$W/settings.old"
 check upgrade_callback 0 "$(cmd upgrade_callback)"
 check "upgrade: desktop entry unchanged" same "$(same "$W/entry" "$W/app/ui/config")"
 check "upgrade: settings unchanged" same "$(same "$W/settings.old" "$W/var/settings")"
+# The next save drops the old line. The form has no port here: the saved one is kept.
+check "save after the upgrade" 0 "$(wizard_port_access=true cmd config_callback)"
+check "save after the upgrade: open_mode dropped, port and External access kept" "port_access=true port=$PORT" "$(paste -sd' ' "$W/var/settings")"
 
 if [ "$fails" -eq 0 ]; then echo "All checks passed."; else echo "$fails check(s) failed."; exit 1; fi
