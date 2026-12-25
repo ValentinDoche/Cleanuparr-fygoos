@@ -69,7 +69,7 @@ run() { # script, arguments: exit code
 }
 fresh() {
   rm -rf "${W:?}/run"
-  mkdir -p "${CBIN%/*}" "${GBIN%/*}" "$V/app/ui" "$V/var" "$V/share/Cleanuparr"
+  mkdir -p "${CBIN%/*}" "${GBIN%/*}" "$V/var" "$V/share/Cleanuparr"
   fake cleanuparr "$CBIN"; fake gateway "$GBIN"
   wizard_port="$GWPORT" run install_callback >/dev/null
 }
@@ -124,7 +124,7 @@ run main stop >/dev/null
 for how in replaced moved; do
   fresh; run main start >/dev/null
   c="$(pid cleanuparr)" g="$(pid gateway)"
-  if [ "$how" = moved ]; then mv "$V/app" "$V/app.old"; mkdir -p "${CBIN%/*}" "${GBIN%/*}" "$V/app/ui"; fi
+  if [ "$how" = moved ]; then mv "$V/app" "$V/app.old"; mkdir -p "${CBIN%/*}" "${GBIN%/*}"; fi
   fake cleanuparr "$CBIN"; fake gateway "$GBIN"
   check "binaries $how: status" 0 "$(run main status)"
   check "binaries $how: start" 0 "$(run main start)"

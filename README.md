@@ -60,18 +60,15 @@ To open it from other devices, open **App Center → Installed → Cleanuparr �
 
 <div align="center">
 
-<img src="docs/screenshots/settings-2.11.5-2.png" width="640" alt="Cleanuparr settings in FygoOS: Port, External access, Desktop icon opens">
+<img src="docs/screenshots/settings-2.11.5-2.png" width="640" alt="Cleanuparr settings in FygoOS: Port and External access">
 
-<sub>The port, External access and what the desktop icon opens</sub>
+<sub>The port and External access</sub>
 
 </div>
 
-### Other settings
+### Changing the port
 
-You find these in the same place, **App Center → Installed → Cleanuparr → App Settings**, then **Settings → Edit**:
-
-- **Port**: 11011 by default. Change it if another app already uses it.
-- **Desktop icon opens**: a FygoOS window, or a new browser tab. The tab only works with External access on.
+The port is 11011 by default. If another app already uses it, change **Port** in the same place: **App Center → Installed → Cleanuparr → App Settings**, then **Settings → Edit**.
 
 ### Connecting the other apps
 
@@ -89,7 +86,7 @@ These are the default ports. Use yours if you changed them.
 ### Security
 
 - Port 11011 uses HTTP, without encryption. To use Cleanuparr from the internet, put a reverse proxy with HTTPS in front of it.
-- The FygoOS window shares its address with FygoOS, so a security flaw in Cleanuparr could reach your FygoOS session. The package blocks injected scripts to reduce this risk. Opening Cleanuparr in a new browser tab avoids it.
+- The FygoOS window shares its address with FygoOS, so a security flaw in Cleanuparr could reach your FygoOS session. The package blocks injected scripts to reduce this risk. With External access on, you can also open Cleanuparr in a browser, at `http://<NAS IP>:11011`.
 - In Cleanuparr, keep **Disable authentication for local addresses** off. Every visit goes through the gateway on the NAS, so Cleanuparr would let everyone in without a login.
 - The `Cleanuparr` shared folder contains the API keys of your apps and download clients. Only share it with people you trust.
 - Don't set `PORT`, `BIND_ADDRESS` or `BASE_PATH` in `cleanuparr.json`: Cleanuparr would not start. The package sets them.

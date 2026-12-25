@@ -27,12 +27,12 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 - No built-in updater. The **Status Check** setting (database, on by default) only fetches `cleanuparr-status.pages.dev/status.json` to show a newer version; left as is.
 - `.github/workflows/check-upstream.yml`: every 8 h from midnight Paris (`0 23,7,15 * * *`), opens an issue assigned to the owner when `Cleanuparr/Cleanuparr` has a newer release (deduplicated by title).
 
-## Access: socket, port, External access, Window / New tab
+## Access: socket, port, External access
 
 - Cleanuparr listens on `127.0.0.1:41111` with base path `/app/cleanuparr`. The gateway (gateway-fygoos command, pinned in `src/go.mod`, v1.3.0) listens on `${TRIM_APPDEST}/app.sock` and on the chosen port (default 11011): `127.0.0.1` when External access is off, all addresses otherwise. Settings re-read every 5 s.
 - Gateway flags: `-theme`, `-csp enforce`, `-unavailable "Cleanuparr is starting, try again in a few seconds."`.
-- `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, `open_mode=window|tab`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. A form without `wizard_port` keeps the saved port, then 11011; a missing `wizard_port_access` means off. Port checked: 1024-65535, not 41111, free unless already held by our gateway.
-- `write_entry` rewrites `${TRIM_APPDEST}/ui/config`: gateway iframe (`gatewayPrefix=/app/cleanuparr`, `gatewaySocket=app.sock`) or, with External access + `open_mode=tab`, `"type":"url","protocol":"http","port":"<port>","url":"/app/cleanuparr/"`. `upgrade_callback` calls it again.
+- `$TRIM_PKGVAR/settings`: `port_access=`, `port=`, written by `write_settings` (`cmd/common`) from `install_callback` and `config_callback`. A form without `wizard_port` keeps the saved port, then 11011; a missing `wizard_port_access` means off. Port checked: 1024-65535, not 41111, free unless already held by our gateway.
+- `ui/config` is static, always the gateway window (`gatewayPrefix=/app/cleanuparr`, `gatewaySocket=app.sock`). FygoOS stores the entry at install and update; a later rewrite of the file has no effect (seen on FygoOS 1.2.1202, issue 3). An old `open_mode` line in `settings` is ignored.
 - `safe_write` for every file the scripts write (temp file + `mv -f`, refuses symlinks).
 - Admin-only desktop entry (`allUsers:false`, `accessPerm:readonly`).
 
@@ -41,7 +41,7 @@ Cleanuparr packaged for FygoOS (fnOS), native, no Docker. Repo https://github.co
 - No empty form (`[]`): FygoOS 1.2.1010 refuses the package. Leave the file out.
 - A switch that is off has no `initValue`: FygoOS shows the string `"false"` as on, and refuses a JSON boolean.
 - `wizard/install`: short `tips`, switch `wizard_port_access`, text `wizard_port`.
-- `wizard/config`: `wizard_port` ("Other apps on the NAS can use Cleanuparr's API at http://127.0.0.1:<port>."), switch `wizard_port_access` ("Lets other devices reach Cleanuparr on this port."), radio `wizard_open_mode` "Desktop icon opens".
+- `wizard/config`: `wizard_port` ("Other apps on the NAS can use Cleanuparr's API at http://127.0.0.1:<port>."), switch `wizard_port_access` ("Lets other devices reach Cleanuparr on this port.").
 - `wizard/uninstall`: keep / delete data.
 - Short plain helpText, no HTML entities, no over-explaining.
 

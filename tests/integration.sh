@@ -1,7 +1,7 @@
 #!/bin/bash
 # Integration test: install and run the built package the way FygoOS does,
-# then check the socket, the localhost port, External access and the desktop
-# entry. Used by the release workflow; also runs in WSL.
+# then check the socket, the localhost port, External access and that the desktop
+# entry stays the packaged one. Used by the release workflow; also runs in WSL.
 #   tests/integration.sh [package.fpk]
 set -u
 APP=cleanuparr PREFIX=/app/cleanuparr PORT=21011 SHARE=Cleanuparr OK="200"
@@ -20,6 +20,7 @@ trap cleanup EXIT
 
 mkdir -p "$W/pkg" "$W/app" "$W/var"
 tar -xzf "$PKG" -C "$W/pkg" && tar -xzf "$W/pkg/app.tgz" -C "$W/app" || { echo "FAIL cannot extract $PKG"; exit 1; }
+cp "$W/app/ui/config" "$W/entry"
 export TRIM_APPDEST="$W/app" TRIM_PKGVAR="$W/var" TRIM_TEMP_LOGFILE="$W/err" TRIM_APPNAME="$APP"
 if [ -n "$SHARE" ]; then
   mkdir -p "$W/share/$SHARE"
@@ -27,6 +28,7 @@ if [ -n "$SHARE" ]; then
 fi
 lan="$(hostname -I | awk '{print $1}')"
 cmd() { bash "$W/pkg/cmd/$1" "${@:2}" >/dev/null 2>&1; echo $?; }
+same() { cmp -s "$1" "$2" && echo same || echo different; }
 
 check "no CRLF in cmd/*" 0 "$(grep -l $'\r' "$W"/pkg/cmd/* | wc -l)"
 check "cmd/main is executable" yes "$([ -x "$W/pkg/cmd/main" ] && echo yes || echo no)"
@@ -41,15 +43,17 @@ check "LAN blocked" 000 "$(code "http://$lan:$PORT$PREFIX/")"
 check "CSP header" 1 "$(curl -s -m 5 -o /dev/null -D - -H 'Accept: text/html' --unix-socket "$W/app/app.sock" "http://x$PREFIX/" | grep -ci '^content-security-policy:')"
 check "desktop entry is a window" 1 "$(grep -c '"type": "iframe"' "$W/app/ui/config")"
 
+# wizard_open_mode: a choice of the versions up to 2.11.5-2, now ignored.
 check "External access on" 0 "$(wizard_port=$PORT wizard_port_access=true wizard_open_mode=tab cmd config_callback)"
 sleep 6
 check "LAN open" "$OK" "$(code "http://$lan:$PORT$PREFIX/")"
-check "desktop entry is a tab" 1 "$(grep -c '"type": "url"' "$W/app/ui/config")"
+check "External access on: desktop entry unchanged" same "$(same "$W/entry" "$W/app/ui/config")"
+check "no open_mode in the settings" 0 "$(grep -c '^open_mode=' "$W/var/settings")"
 
 check "External access off" 0 "$(wizard_port=$PORT wizard_port_access=false wizard_open_mode=tab cmd config_callback)"
 sleep 6
 check "LAN closed again" 000 "$(code "http://$lan:$PORT$PREFIX/")"
-check "desktop entry back to window" 1 "$(grep -c '"type": "iframe"' "$W/app/ui/config")"
+check "External access off: desktop entry unchanged" same "$(same "$W/entry" "$W/app/ui/config")"
 
 check "port 80 refused" 1 "$(wizard_port=80 cmd config_callback)"
 echo keep > "$W/target"
@@ -61,5 +65,12 @@ rm -f "$W/var/settings" && mv "$W/settings.bak" "$W/var/settings"
 check stop 0 "$(cmd main stop)"
 check "status after stop" 3 "$(cmd main status)"
 check "socket removed" no "$([ -e "$W/app/app.sock" ] && echo yes || echo no)"
+
+# Update from a version that had the browser tab, with the tab saved.
+printf 'port_access=true\nport=%s\nopen_mode=tab\n' "$PORT" > "$W/var/settings"
+cp "$W/var/settings" "$W/settings.old"
+check upgrade_callback 0 "$(cmd upgrade_callback)"
+check "upgrade: desktop entry unchanged" same "$(same "$W/entry" "$W/app/ui/config")"
+check "upgrade: settings unchanged" same "$(same "$W/settings.old" "$W/var/settings")"
 
 if [ "$fails" -eq 0 ]; then echo "All checks passed."; else echo "$fails check(s) failed."; exit 1; fi
