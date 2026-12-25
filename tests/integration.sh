@@ -69,9 +69,14 @@ check "socket removed" no "$([ -e "$W/app/app.sock" ] && echo yes || echo no)"
 # Update from a version that had the browser tab, with the tab saved.
 printf 'port_access=true\nport=%s\nopen_mode=tab\n' "$PORT" > "$W/var/settings"
 cp "$W/var/settings" "$W/settings.old"
-check upgrade_callback 0 "$(cmd upgrade_callback)"
+# FygoOS runs install_callback too, before upgrade_callback, without showing the form.
+upgrade() { # name, [VAR=value...]: form values that FygoOS may give
+  check "$1: install_callback, upgrade_callback" "0 0" "$(export TRIM_APP_STATUS=UPGRADE "${@:2}"; echo "$(cmd install_callback) $(cmd upgrade_callback)")"
+  check "$1: settings unchanged" same "$(same "$W/settings.old" "$W/var/settings")"
+}
+upgrade "upgrade"
+upgrade "upgrade, other form values" wizard_port=11011 wizard_port_access=false
 check "upgrade: desktop entry unchanged" same "$(same "$W/entry" "$W/app/ui/config")"
-check "upgrade: settings unchanged" same "$(same "$W/settings.old" "$W/var/settings")"
 # The next save drops the old line. The form has no port here: the saved one is kept.
 check "save after the upgrade" 0 "$(wizard_port_access=true cmd config_callback)"
 check "save after the upgrade: open_mode dropped, port and External access kept" "port_access=true port=$PORT" "$(paste -sd' ' "$W/var/settings")"

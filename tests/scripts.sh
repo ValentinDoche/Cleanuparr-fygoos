@@ -73,6 +73,7 @@ fresh() {
   fake cleanuparr "$CBIN"; fake gateway "$GBIN"
   wizard_port="$GWPORT" run install_callback >/dev/null
 }
+saved() { sed -n "s/^$1=//p" "$V/var/settings"; }
 pid() { cat "$V/var/$1.pid" 2>/dev/null; }
 alive() { local p o=""; for p in "$@"; do kill -0 "$p" 2>/dev/null && o+=1 || o+=0; done; echo "$o"; }
 ours() { # number of our fake programs running
@@ -89,8 +90,32 @@ check "start again" 0 "$(run main start)"
 check "healthy: not restarted" "$c $g" "$(pid cleanuparr) $(pid gateway)"
 check "port missing from the form" 0 "$(run config_callback)"
 check "saved port kept" "$GWPORT" "$(sed -n 's/^port=//p' "$V/var/settings")"
+check "External access on, then off with the switch missing from the form" "0 true 0 false" \
+  "$(wizard_port_access=true run config_callback) $(saved port_access) $(run config_callback) $(saved port_access)"
 check "stop" 0 "$(run main stop)"
 check "both stopped, status" "00 3" "$(alive "$c" "$g") $(run main status)"
+
+# Upgrade: FygoOS runs install_callback, then upgrade_callback, without showing the
+# form. The settings written by 2.11.5-2 (three lines) must not change by a byte.
+upgrade() { # port_access, port, [VAR=value...]: form values that FygoOS may give
+  printf 'port_access=%s\nport=%s\nopen_mode=window\n' "$1" "$2" > "$V/var/settings"
+  cp "$V/var/settings" "$V/settings.old"
+  (export TRIM_APP_STATUS=UPGRADE "${@:3}"; echo "$(run install_callback) $(run upgrade_callback)")
+  cmp -s "$V/settings.old" "$V/var/settings" && echo same || echo different
+}
+fresh
+check "upgrade, default settings" "0 0 same" "$(upgrade false "$GWPORT" | xargs)"
+check "upgrade, External access on" "0 0 same" "$(upgrade true "$GWPORT" | xargs)"
+check "upgrade, External access on, other form values" "0 0 same" "$(upgrade true "$GWPORT" wizard_port=11011 wizard_port_access=false | xargs)"
+perl -MIO::Socket::INET -e 'my $s = IO::Socket::INET->new(LocalAddr => "127.0.0.1", LocalPort => $ARGV[0], Listen => 1) or die; $| = 1; print "x\n"; sleep 60' "$GWPORT" > "$W/held" & holder=$!
+until [ -s "$W/held" ] || ! kill -0 "$holder" 2>/dev/null; do /bin/sleep 0.02; done
+check "upgrade, port held by another program" "0 0 same" "$(upgrade true "$GWPORT" | xargs)"
+kill "$holder"; wait "$holder" 2>/dev/null
+check "first save after an upgrade: the old line is gone" "0 port_access=true port=$GWPORT" \
+  "$(wizard_port="$GWPORT" wizard_port_access=true run config_callback) $(xargs < "$V/var/settings")"
+rm "$V/var/settings"
+check "upgrade without settings: written" "0 port_access=false port=$GWPORT" \
+  "$(TRIM_APP_STATUS=UPGRADE wizard_port="$GWPORT" run install_callback) $(xargs < "$V/var/settings")"
 
 fresh
 check "slow start" 0 "$(FAKE_cleanuparr=slow run main start)"
